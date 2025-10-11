@@ -3,25 +3,12 @@ import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
+import { stockDatabase } from "@/data/stocks";
 
 interface StockSearchBarProps {
   onSearch?: (query: string) => void;
   className?: string;
 }
-
-// TODO: Remove mock data - replace with real stock API
-const mockStocks = [
-  { ticker: "AAPL", name: "Apple Inc." },
-  { ticker: "MSFT", name: "Microsoft Corporation" },
-  { ticker: "GOOGL", name: "Alphabet Inc." },
-  { ticker: "AMZN", name: "Amazon.com Inc." },
-  { ticker: "NVDA", name: "NVIDIA Corporation" },
-  { ticker: "TSLA", name: "Tesla Inc." },
-  { ticker: "META", name: "Meta Platforms Inc." },
-  { ticker: "BRK.B", name: "Berkshire Hathaway" },
-  { ticker: "V", name: "Visa Inc." },
-  { ticker: "JPM", name: "JPMorgan Chase & Co." },
-];
 
 export function StockSearchBar({ onSearch, className }: StockSearchBarProps) {
   const [query, setQuery] = useState("");
@@ -32,11 +19,12 @@ export function StockSearchBar({ onSearch, className }: StockSearchBarProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const filteredStocks = query.length > 0
-    ? mockStocks.filter(
+    ? stockDatabase.filter(
         (stock) =>
           stock.ticker.toLowerCase().includes(query.toLowerCase()) ||
-          stock.name.toLowerCase().includes(query.toLowerCase())
-      )
+          stock.name.toLowerCase().includes(query.toLowerCase()) ||
+          stock.sector.toLowerCase().includes(query.toLowerCase())
+      ).slice(0, 8)
     : [];
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -110,7 +98,7 @@ export function StockSearchBar({ onSearch, className }: StockSearchBarProps) {
       <Input
         ref={inputRef}
         type="search"
-        placeholder="Search stocks by ticker or name..."
+        placeholder="Search 60+ stocks by ticker, name, or sector..."
         value={query}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
@@ -139,7 +127,11 @@ export function StockSearchBar({ onSearch, className }: StockSearchBarProps) {
                 <TrendingUp className="h-4 w-4 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold font-mono">{stock.ticker}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold font-mono">{stock.ticker}</p>
+                  <span className="text-xs text-muted-foreground">•</span>
+                  <p className="text-xs text-muted-foreground">{stock.sector}</p>
+                </div>
                 <p className="text-xs text-muted-foreground truncate">{stock.name}</p>
               </div>
             </button>

@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { StockCard } from "@/components/StockCard";
+import { NewsCard } from "@/components/NewsCard";
+import { MarketOverview } from "@/components/MarketOverview";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Star } from "lucide-react";
+import { TrendingUp, Star, Newspaper, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
+import heroImage from "@assets/stock_images/stock_market_trading_2617445a.jpg";
+import newsImage1 from "@assets/stock_images/business_team_analyz_e8e9ef43.jpg";
+import newsImage2 from "@assets/stock_images/modern_technology_in_cec8cd3d.jpg";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -16,8 +21,66 @@ export default function Dashboard() {
     );
   };
 
+  // TODO: Remove mock news data
+  const newsItems = [
+    {
+      title: "NVIDIA Unveils Revolutionary AI Chip Architecture",
+      summary: "Next-generation GPU promises 3x performance boost for AI workloads. Industry analysts predict significant impact on cloud computing and autonomous vehicles.",
+      ticker: "NVDA",
+      company: "NVIDIA Corporation",
+      time: "2 hours ago",
+      image: newsImage2,
+      sentiment: "positive" as const,
+    },
+    {
+      title: "Apple Expands Services Revenue with New Subscriptions",
+      summary: "Tech giant reports record quarterly services revenue driven by App Store growth and new AI-powered features in upcoming iOS release.",
+      ticker: "AAPL",
+      company: "Apple Inc.",
+      time: "5 hours ago",
+      image: newsImage1,
+      sentiment: "positive" as const,
+    },
+    {
+      title: "Microsoft Cloud Platform Reaches New Milestone",
+      summary: "Azure infrastructure expansion continues with major enterprise partnerships and breakthrough in quantum computing research.",
+      ticker: "MSFT",
+      company: "Microsoft Corporation",
+      time: "8 hours ago",
+      sentiment: "positive" as const,
+    },
+    {
+      title: "Tesla Announces Gigafactory Expansion Plans",
+      summary: "Electric vehicle maker plans three new production facilities to meet growing demand in Asian and European markets.",
+      ticker: "TSLA",
+      company: "Tesla Inc.",
+      time: "12 hours ago",
+      sentiment: "neutral" as const,
+    },
+  ];
+
   // TODO: Remove mock data
-  const mockStocks = [
+  const topStocks = [
+    {
+      ticker: "NVDA",
+      name: "NVIDIA Corporation",
+      price: 875.28,
+      change: 12.45,
+      changePercent: 1.44,
+      score: 92,
+      reasons: [
+        { text: "AI Leadership", variant: "success" as const },
+        { text: "Record Revenue", variant: "success" as const },
+        { text: "Strong Momentum", variant: "warning" as const },
+      ],
+      fundamentals: [
+        { label: "P/E Ratio", value: "45.8", trend: "up" as const, isGood: false },
+        { label: "Market Cap", value: "$2.2T", trend: "up" as const, isGood: true },
+        { label: "Debt/Equity", value: "0.21", trend: "down" as const, isGood: true },
+        { label: "ROE", value: "88.5%", trend: "up" as const, isGood: true },
+      ],
+      chartData: Array.from({ length: 30 }, (_, i) => ({ value: 800 + Math.random() * 40 + i * 2 })),
+    },
     {
       ticker: "AAPL",
       name: "Apple Inc.",
@@ -58,113 +121,75 @@ export default function Dashboard() {
       ],
       chartData: Array.from({ length: 30 }, (_, i) => ({ value: 400 + Math.random() * 25 - i * 0.3 })),
     },
-    {
-      ticker: "NVDA",
-      name: "NVIDIA Corporation",
-      price: 875.28,
-      change: 12.45,
-      changePercent: 1.44,
-      score: 92,
-      reasons: [
-        { text: "AI Leadership", variant: "success" as const },
-        { text: "Record Revenue", variant: "success" as const },
-        { text: "Strong Momentum", variant: "warning" as const },
-      ],
-      fundamentals: [
-        { label: "P/E Ratio", value: "45.8", trend: "up" as const, isGood: false },
-        { label: "Market Cap", value: "$2.2T", trend: "up" as const, isGood: true },
-        { label: "Debt/Equity", value: "0.21", trend: "down" as const, isGood: true },
-        { label: "ROE", value: "88.5%", trend: "up" as const, isGood: true },
-      ],
-      chartData: Array.from({ length: 30 }, (_, i) => ({ value: 800 + Math.random() * 40 + i * 2 })),
-    },
-    {
-      ticker: "GOOGL",
-      name: "Alphabet Inc.",
-      price: 141.80,
-      change: 2.15,
-      changePercent: 1.54,
-      score: 72,
-      reasons: [
-        { text: "Undervalued P/E", variant: "success" as const },
-        { text: "Cloud Growth", variant: "warning" as const },
-        { text: "Ad Recovery", variant: "default" as const },
-      ],
-      fundamentals: [
-        { label: "P/E Ratio", value: "24.3", trend: "neutral" as const, isGood: true },
-        { label: "Market Cap", value: "$1.8T", trend: "up" as const, isGood: true },
-        { label: "Debt/Equity", value: "0.12", trend: "down" as const, isGood: true },
-        { label: "ROE", value: "28.7%", trend: "up" as const, isGood: true },
-      ],
-      chartData: Array.from({ length: 30 }, (_, i) => ({ value: 135 + Math.random() * 15 + i * 0.2 })),
-    },
-    {
-      ticker: "AMZN",
-      name: "Amazon.com Inc.",
-      price: 178.25,
-      change: -0.95,
-      changePercent: -0.53,
-      score: 68,
-      reasons: [
-        { text: "AWS Dominance", variant: "success" as const },
-        { text: "E-commerce Leader", variant: "default" as const },
-        { text: "Innovation Focus", variant: "warning" as const },
-      ],
-      fundamentals: [
-        { label: "P/E Ratio", value: "52.1", trend: "up" as const, isGood: false },
-        { label: "Market Cap", value: "$1.9T", trend: "neutral" as const, isGood: true },
-        { label: "Debt/Equity", value: "0.68", trend: "neutral" as const, isGood: true },
-        { label: "ROE", value: "15.4%", trend: "up" as const, isGood: true },
-      ],
-      chartData: Array.from({ length: 30 }, (_, i) => ({ value: 175 + Math.random() * 12 - i * 0.1 })),
-    },
-    {
-      ticker: "TSLA",
-      name: "Tesla Inc.",
-      price: 242.84,
-      change: 5.67,
-      changePercent: 2.39,
-      score: 58,
-      reasons: [
-        { text: "EV Market Leader", variant: "warning" as const },
-        { text: "High Volatility", variant: "default" as const },
-        { text: "Innovation Premium", variant: "warning" as const },
-      ],
-      fundamentals: [
-        { label: "P/E Ratio", value: "68.4", trend: "up" as const, isGood: false },
-        { label: "Market Cap", value: "$771B", trend: "up" as const, isGood: true },
-        { label: "Debt/Equity", value: "0.15", trend: "down" as const, isGood: true },
-        { label: "ROE", value: "22.8%", trend: "down" as const, isGood: false },
-      ],
-      chartData: Array.from({ length: 30 }, (_, i) => ({ value: 220 + Math.random() * 30 + i * 0.5 })),
-    },
   ];
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto p-6 space-y-8">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-8 w-8 text-primary" />
-            <h1 className="text-4xl font-bold" data-testid="text-dashboard-title">
-              Top Investment Recommendations
+      <div className="relative h-[400px] overflow-hidden">
+        <img
+          src={heroImage}
+          alt="Stock Market"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center space-y-4 px-6 max-w-3xl">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <Sparkles className="h-10 w-10 text-primary" />
+            </div>
+            <h1 className="text-5xl font-bold text-foreground" data-testid="text-hero-title">
+              Smart Investment Analysis
             </h1>
+            <p className="text-xl text-foreground/90" data-testid="text-hero-subtitle">
+              AI-powered stock recommendations with explainable scoring, real-time data, and comprehensive market insights
+            </p>
           </div>
-          <p className="text-muted-foreground" data-testid="text-dashboard-subtitle">
-            AI-powered stock analysis with explainable scoring
-          </p>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-12">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold flex items-center gap-2">
+            <TrendingUp className="h-6 w-6 text-primary" />
+            Market Overview
+          </h2>
+          <MarketOverview />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {mockStocks.map((stock) => (
-            <StockCard
-              key={stock.ticker}
-              {...stock}
-              isWatchlisted={watchlist.includes(stock.ticker)}
-              onWatchlistToggle={() => toggleWatchlist(stock.ticker)}
-              onViewDetails={() => setLocation(`/stock/${stock.ticker}`)}
-            />
-          ))}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold flex items-center gap-2">
+              <Newspaper className="h-6 w-6 text-primary" />
+              Latest Market News
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {newsItems.map((news, idx) => (
+              <NewsCard
+                key={idx}
+                {...news}
+                onClick={() => setLocation(`/stock/${news.ticker}`)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold flex items-center gap-2">
+            <Star className="h-6 w-6 text-chart-4" />
+            Top Investment Recommendations
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {topStocks.map((stock) => (
+              <StockCard
+                key={stock.ticker}
+                {...stock}
+                isWatchlisted={watchlist.includes(stock.ticker)}
+                onWatchlistToggle={() => toggleWatchlist(stock.ticker)}
+                onViewDetails={() => setLocation(`/stock/${stock.ticker}`)}
+              />
+            ))}
+          </div>
         </div>
 
         {watchlist.length > 0 && (
