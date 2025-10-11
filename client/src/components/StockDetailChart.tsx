@@ -1,22 +1,25 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart, ComposedChart } from "recharts";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from "recharts";
 import { useState } from "react";
+import { generateChartData } from "@/data/stockDataGenerator";
 
 interface StockDetailChartProps {
-  data: { date: string; price: number; volume: number }[];
   ticker: string;
 }
 
-export function StockDetailChart({ data, ticker }: StockDetailChartProps) {
+export function StockDetailChart({ ticker }: StockDetailChartProps) {
   const [timeRange, setTimeRange] = useState<"1D" | "1W" | "1M" | "3M" | "1Y" | "5Y">("1M");
 
   const ranges = ["1D", "1W", "1M", "3M", "1Y", "5Y"] as const;
+  
+  // Generate data based on selected time range
+  const data = generateChartData(ticker, timeRange);
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
           <CardTitle data-testid="text-chart-title">Price Chart - {ticker}</CardTitle>
           <div className="flex gap-1">
             {ranges.map((range) => (
@@ -93,7 +96,7 @@ export function StockDetailChart({ data, ticker }: StockDetailChartProps) {
               <Tooltip
                 contentStyle={{
                   backgroundColor: "hsl(var(--popover))",
-                  border: "1px solid hsl(var(--border))",
+                  border: "1px solid hsl(--border))",
                   borderRadius: "var(--radius)",
                 }}
               />

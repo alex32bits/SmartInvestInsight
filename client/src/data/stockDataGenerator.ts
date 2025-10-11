@@ -97,10 +97,78 @@ export function generateStockData(ticker: string) {
     chartData: Array.from({ length: 30 }, (_, i) => ({ 
       value: basePrice - 20 + random(0, 40, i + 10) + (changePercent > 0 ? i * 0.3 : -i * 0.2)
     })),
-    detailChartData: Array.from({ length: 30 }, (_, i) => ({
-      date: `Day ${i + 1}`,
-      price: basePrice - 20 + random(0, 40, i + 10) + (changePercent > 0 ? i * 0.3 : -i * 0.2),
-      volume: Math.floor(random(5000000, 50000000, i + 50)),
-    })),
   };
+}
+
+// Generate chart data for different time ranges
+export function generateChartData(ticker: string, timeRange: "1D" | "1W" | "1M" | "3M" | "1Y" | "5Y") {
+  const seed = ticker.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const random = (min: number, max: number, index: number = 0) => {
+    const x = Math.sin(seed + index) * 10000;
+    return min + ((x - Math.floor(x)) * (max - min));
+  };
+
+  const basePrice = random(50, 1000);
+  const change = random(-20, 20, 1);
+  const changePercent = (change / basePrice) * 100;
+
+  const dataPoints: { [key: string]: number } = {
+    "1D": 24,  // hourly
+    "1W": 7,   // daily
+    "1M": 30,  // daily
+    "3M": 90,  // daily
+    "1Y": 52,  // weekly
+    "5Y": 60,  // monthly
+  };
+
+  const points = dataPoints[timeRange];
+  
+  const formatDate = (index: number) => {
+    const now = new Date();
+    switch (timeRange) {
+      case "1D":
+        return `${index}:00`;
+      case "1W":
+        const day = new Date(now);
+        day.setDate(day.getDate() - (6 - index));
+        return day.toLocaleDateString('en-US', { weekday: 'short' });
+      case "1M":
+        return `${index + 1}`;
+      case "3M":
+        return index % 10 === 0 ? `Day ${index}` : "";
+      case "1Y":
+        const month = new Date(now);
+        month.setMonth(now.getMonth() - (51 - index));
+        return month.toLocaleDateString('en-US', { month: 'short' });
+      case "5Y":
+        const year = new Date(now);
+        year.setMonth(now.getMonth() - (59 - index));
+        return year.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      default:
+        return `${index}`;
+    }
+  };
+
+  const volatility: { [key: string]: number } = {
+    "1D": 0.5,
+    "1W": 2,
+    "3M": 5,
+    "1M": 3,
+    "1Y": 10,
+    "5Y": 20,
+  };
+
+  const vol = volatility[timeRange];
+  const trend = changePercent > 0 ? 1 : -1;
+
+  return Array.from({ length: points }, (_, i) => {
+    const trendImpact = (i / points) * trend * vol;
+    const priceVariation = random(-vol, vol, i + 100);
+    
+    return {
+      date: formatDate(i),
+      price: basePrice + trendImpact + priceVariation,
+      volume: Math.floor(random(5000000, 50000000, i + 200)),
+    };
+  });
 }
