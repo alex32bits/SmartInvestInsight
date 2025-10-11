@@ -7,6 +7,8 @@ import { FundamentalsGrid } from "@/components/FundamentalsGrid";
 import { ReasonBadge } from "@/components/ReasonBadge";
 import { StockDetailChart } from "@/components/StockDetailChart";
 import { useState } from "react";
+import { generateStockData } from "@/data/stockDataGenerator";
+import { stockDatabase } from "@/data/stocks";
 
 export default function StockDetail() {
   const [, params] = useRoute("/stock/:ticker");
@@ -14,37 +16,10 @@ export default function StockDetail() {
   const [isWatchlisted, setIsWatchlisted] = useState(false);
 
   const ticker = params?.ticker || "AAPL";
-
-  // TODO: Remove mock data - fetch real stock data
-  const stockData = {
-    ticker: ticker,
-    name: ticker === "AAPL" ? "Apple Inc." : `${ticker} Company`,
-    price: 178.45,
-    change: 3.25,
-    changePercent: 1.86,
-    score: 85,
-    reasons: [
-      { text: "Strong ROE 24%", variant: "success" as const },
-      { text: "Low P/E 12.5", variant: "success" as const },
-      { text: "Positive Momentum", variant: "warning" as const },
-      { text: "High Revenue Growth", variant: "default" as const },
-    ],
-    fundamentals: [
-      { label: "P/E Ratio", value: "12.5", trend: "down" as const, isGood: true },
-      { label: "Market Cap", value: "$2.8T", trend: "up" as const, isGood: true },
-      { label: "Debt/Equity", value: "0.85", trend: "down" as const, isGood: true },
-      { label: "ROE", value: "24.3%", trend: "up" as const, isGood: true },
-      { label: "Revenue", value: "$394.3B", trend: "up" as const, isGood: true },
-      { label: "EPS", value: "$6.42", trend: "up" as const, isGood: true },
-      { label: "Dividend Yield", value: "0.52%", trend: "neutral" as const },
-      { label: "Beta", value: "1.24", trend: "neutral" as const },
-    ],
-    chartData: Array.from({ length: 30 }, (_, i) => ({
-      date: `Day ${i + 1}`,
-      price: 150 + Math.random() * 30,
-      volume: Math.floor(Math.random() * 10000000) + 5000000,
-    })),
-  };
+  
+  // Find stock info from database
+  const stockInfo = stockDatabase.find(s => s.ticker === ticker);
+  const stockData = generateStockData(ticker);
 
   return (
     <div className="min-h-screen bg-background">
@@ -60,10 +35,10 @@ export default function StockDetail() {
           </Button>
           <div className="flex-1">
             <h1 className="text-4xl font-bold font-mono" data-testid="text-stock-ticker">
-              {stockData.ticker}
+              {ticker}
             </h1>
             <p className="text-muted-foreground" data-testid="text-stock-name">
-              {stockData.name}
+              {stockInfo?.name || `${ticker} Corporation`}
             </p>
           </div>
           <Button
@@ -78,7 +53,7 @@ export default function StockDetail() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <StockDetailChart data={stockData.chartData} ticker={stockData.ticker} />
+            <StockDetailChart data={stockData.detailChartData} ticker={ticker} />
 
             <Card>
               <CardHeader>

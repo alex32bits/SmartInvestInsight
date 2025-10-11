@@ -3,14 +3,18 @@ import { StockCard } from "@/components/StockCard";
 import { NewsCard } from "@/components/NewsCard";
 import { MarketOverview } from "@/components/MarketOverview";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Star, Newspaper, Sparkles } from "lucide-react";
+import { TrendingUp, Star, Newspaper, Sparkles, ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
+import { generateStockData } from "@/data/stockDataGenerator";
+import { stockDatabase } from "@/data/stocks";
 import heroImage from "@assets/stock_images/stock_market_trading_2617445a.jpg";
 import newsImage1 from "@assets/stock_images/business_team_analyz_e8e9ef43.jpg";
 import newsImage2 from "@assets/stock_images/modern_technology_in_cec8cd3d.jpg";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
+  const [showAllNews, setShowAllNews] = useState(false);
+  const [showAllStocks, setShowAllStocks] = useState(false);
   
   // TODO: Remove mock functionality - replace with real data
   const [watchlist, setWatchlist] = useState<string[]>([]);
@@ -22,7 +26,7 @@ export default function Dashboard() {
   };
 
   // TODO: Remove mock news data
-  const newsItems = [
+  const allNewsItems = [
     {
       title: "NVIDIA Unveils Revolutionary AI Chip Architecture",
       summary: "Next-generation GPU promises 3x performance boost for AI workloads. Industry analysts predict significant impact on cloud computing and autonomous vehicles.",
@@ -57,71 +61,40 @@ export default function Dashboard() {
       time: "12 hours ago",
       sentiment: "neutral" as const,
     },
+    {
+      title: "Amazon Web Services Launches New AI Tools",
+      summary: "Cloud computing division introduces machine learning capabilities for enterprise customers.",
+      ticker: "AMZN",
+      company: "Amazon.com Inc.",
+      time: "1 day ago",
+      sentiment: "positive" as const,
+    },
+    {
+      title: "Meta Platforms Unveils VR Headset Upgrade",
+      summary: "New Quest headset features improved graphics and mixed reality capabilities for business applications.",
+      ticker: "META",
+      company: "Meta Platforms Inc.",
+      time: "1 day ago",
+      sentiment: "positive" as const,
+    },
   ];
 
-  // TODO: Remove mock data
-  const topStocks = [
-    {
-      ticker: "NVDA",
-      name: "NVIDIA Corporation",
-      price: 875.28,
-      change: 12.45,
-      changePercent: 1.44,
-      score: 92,
-      reasons: [
-        { text: "AI Leadership", variant: "success" as const },
-        { text: "Record Revenue", variant: "success" as const },
-        { text: "Strong Momentum", variant: "warning" as const },
-      ],
-      fundamentals: [
-        { label: "P/E Ratio", value: "45.8", trend: "up" as const, isGood: false },
-        { label: "Market Cap", value: "$2.2T", trend: "up" as const, isGood: true },
-        { label: "Debt/Equity", value: "0.21", trend: "down" as const, isGood: true },
-        { label: "ROE", value: "88.5%", trend: "up" as const, isGood: true },
-      ],
-      chartData: Array.from({ length: 30 }, (_, i) => ({ value: 800 + Math.random() * 40 + i * 2 })),
-    },
-    {
-      ticker: "AAPL",
-      name: "Apple Inc.",
-      price: 178.45,
-      change: 3.25,
-      changePercent: 1.86,
-      score: 85,
-      reasons: [
-        { text: "Strong ROE 24%", variant: "success" as const },
-        { text: "Low P/E 12.5", variant: "success" as const },
-        { text: "Positive Momentum", variant: "warning" as const },
-      ],
-      fundamentals: [
-        { label: "P/E Ratio", value: "12.5", trend: "down" as const, isGood: true },
-        { label: "Market Cap", value: "$2.8T", trend: "up" as const, isGood: true },
-        { label: "Debt/Equity", value: "0.85", trend: "down" as const, isGood: true },
-        { label: "ROE", value: "24.3%", trend: "up" as const, isGood: true },
-      ],
-      chartData: Array.from({ length: 30 }, (_, i) => ({ value: 150 + Math.random() * 20 + i * 0.5 })),
-    },
-    {
-      ticker: "MSFT",
-      name: "Microsoft Corporation",
-      price: 412.33,
-      change: -1.87,
-      changePercent: -0.45,
-      score: 78,
-      reasons: [
-        { text: "High Revenue Growth", variant: "success" as const },
-        { text: "Strong Cash Flow", variant: "success" as const },
-        { text: "Market Leader", variant: "default" as const },
-      ],
-      fundamentals: [
-        { label: "P/E Ratio", value: "35.2", trend: "up" as const, isGood: false },
-        { label: "Market Cap", value: "$3.1T", trend: "up" as const, isGood: true },
-        { label: "Debt/Equity", value: "0.45", trend: "neutral" as const, isGood: true },
-        { label: "ROE", value: "42.1%", trend: "up" as const, isGood: true },
-      ],
-      chartData: Array.from({ length: 30 }, (_, i) => ({ value: 400 + Math.random() * 25 - i * 0.3 })),
-    },
-  ];
+  const newsItems = showAllNews ? allNewsItems : allNewsItems.slice(0, 4);
+
+  // Generate unique data for top stocks
+  const topStockTickers = ["NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "META", "JPM", "V", "JNJ"];
+  const displayStockTickers = showAllStocks ? topStockTickers : topStockTickers.slice(0, 3);
+  
+  const topStocks = displayStockTickers.map(ticker => {
+    const stockInfo = stockDatabase.find(s => s.ticker === ticker);
+    const data = generateStockData(ticker);
+    
+    return {
+      ticker,
+      name: stockInfo?.name || `${ticker} Corporation`,
+      ...data,
+    };
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -149,10 +122,16 @@ export default function Dashboard() {
 
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-12">
         <div className="space-y-4">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
-            <TrendingUp className="h-6 w-6 text-primary" />
-            Market Overview
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold flex items-center gap-2">
+              <TrendingUp className="h-6 w-6 text-primary" />
+              Market Overview
+            </h2>
+            <Button variant="outline" size="sm" data-testid="button-more-market-data">
+              View All Indices
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </div>
           <MarketOverview />
         </div>
 
@@ -162,6 +141,15 @@ export default function Dashboard() {
               <Newspaper className="h-6 w-6 text-primary" />
               Latest Market News
             </h2>
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => setShowAllNews(!showAllNews)}
+              data-testid="button-more-news"
+            >
+              {showAllNews ? "Show Less" : "View All News"}
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             {newsItems.map((news, idx) => (
@@ -175,10 +163,21 @@ export default function Dashboard() {
         </div>
 
         <div className="space-y-4">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
-            <Star className="h-6 w-6 text-chart-4" />
-            Top Investment Recommendations
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold flex items-center gap-2">
+              <Star className="h-6 w-6 text-chart-4" />
+              Top Investment Recommendations
+            </h2>
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => setShowAllStocks(!showAllStocks)}
+              data-testid="button-more-stocks"
+            >
+              {showAllStocks ? "Show Top 3" : "View All Recommendations"}
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {topStocks.map((stock) => (
               <StockCard
